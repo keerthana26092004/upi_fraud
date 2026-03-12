@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History</title>
+
+    <!-- BOOTSTRAP -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            font-weight: 700;
+        }
+
+        .table thead th {
+            background-color: #212529 !important;
+            color: white;
+        }
+
+        .card {
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">FraudShield</a>
+
+        <div class="ms-auto">
+            <a href="{{ url_for('index') }}" class="btn btn-primary me-2">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <h2 class="mb-3">Transaction History</h2>
+
+        <div class="card shadow-lg">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered text-center align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Account</th>
+                                <th>Fraud Probability</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for t in transactions %}
+                            <tr>
+
+                                <!-- DATE & TIME at index 9 -->
+                                <td>
+                                    {% if t[9] %}
+                                        {{ t[9].replace("T", " ").split(".")[0] }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <!-- TYPE at index 1 -->
+                                <td>{{ t[1] }}</td>
+
+                                <!-- AMOUNT at index 2 -->
+                                <td>${{ "%.2f"|format(t[2]) }}</td>
+
+                                <!-- ACCOUNT (oldbalanceOrg) at index 3 -->
+                                <td>{{ t[3] }}</td>
+
+                                <!-- FRAUD PROBABILITY BAR (index 7) -->
+                                <td style="width: 220px;">
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar
+                                            {% if t[8] == 1 %}
+                                                bg-danger
+                                            {% else %}
+                                                bg-success
+                                            {% endif %}"
+                                            role="progressbar"
+                                            style="width: {{ (t[7] * 100)|round(0) }}%">
+                                            {{ (t[7] * 100)|round(1) }}%
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- STATUS (index 8) -->
+                                <td>
+                                    {% if t[8] == 1 %}
+                                        <span class="badge bg-danger">Fraud</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Legitimate</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
